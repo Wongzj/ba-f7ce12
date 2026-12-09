@@ -101,11 +101,11 @@
     <div class="stat"><div class="n" id="sTotal">7</div><div class="l">已沉淀案例</div></div>
     <div class="stat"><div class="n" id="sTypes">4</div><div class="l">问题类型</div></div>
     <div class="stat"><div class="n">11/16</div><div class="l">最早案例</div></div>
-    <div class="stat"><div class="n">12/08</div><div class="l">最近案例</div></div>
+    <div class="stat"><div class="n">12/09</div><div class="l">最近案例</div></div>
   </div>
 
   <div class="notice">
-    <b>怎么用：</b>遇到生产数据问题先对号入座 → 照「判定路径」逐条走 → 明确「结论归属」（正常口径 / 真缺陷 / 外部依赖 / 已退场）→ <b>把结论书面同步用户</b>。手册里的案例来自你 11-24 至 12-08 已提交并提炼过的真实记录；新案例可在跟我说「处理记录」时一并追加。
+    <b>怎么用：</b>遇到生产数据问题先对号入座 → 照「判定路径」逐条走 → 明确「结论归属」（正常口径 / 真缺陷 / 外部依赖 / 已退场）→ <b>把结论书面同步用户</b>。手册里的案例来自你 11-24 至 12-09 已提交并提炼过的真实记录；新案例可在跟我说「处理记录」时一并追加。
   </div>
 
   <div class="toolbar">
@@ -121,19 +121,19 @@
   <div id="cases"></div>
 
   <div class="principles">
-    <h2>🧭 排查心法 · 从 7 个案例提炼的通用套路</h2>
+    <h2>🧭 排查心法 · 从 8 个案例提炼的通用套路</h2>
     <div class="sub">案例会忘，套路留下。面试讲 STAR 时，这一页比具体案例更能体现你的方法论。</div>
     <div class="pr-grid">
       <div class="pr"><div class="t">1. 先定性，再动手</div><div class="d">遇到报错/缺数，先判断是「数据真出问题」还是「正常口径 / 对象已退场」，别急着按系统提示补录或改数。G51 缺码、DDP 报错都是「看起来是问题、其实是正常」。</div></div>
       <div class="pr"><div class="t">2. Data Mapping 是溯源主线</div><div class="d">字段 → 映射 → 源文件（IFF / xmap），两三段式追到源头。IRS 和 G51 都靠它把「现象」还原成「取数 + 筛选逻辑」。</div></div>
-      <div class="pr"><div class="t">3. left join + 筛选条件是高频陷阱</div><div class="d">「缺数」先看是不是配置表字段被最终筛选条件筛掉了——这是正常口径，不是数据缺漏。G51 0730 就是典型。</div></div>
+      <div class="pr"><div class="t">3. left join + 筛选条件是高频陷阱</div><div class="d">「缺数/空值」先看两件事：① 配置表字段是不是被最终筛选条件筛掉（正常口径，G51 0730）② 有没有第二份 Data Mapping 也在处理同一批数据、两份职责边界是否重叠（C08）。</div></div>
       <div class="pr"><div class="t">4. 影响面要正反双向查</div><div class="d">正向：framework / ETL 工具反查 job 与下游；反向：想「下游的下游」——有没有系统不读 IFF 而直读数据库。旧版 IFF 下线那次靠这招补上了间接依赖。</div></div>
       <div class="pr"><div class="t">5. 定性后必须闭环</div><div class="d">结论同步给用户 + 书面确认，口头解释不算闭环。退订下游、申请豁免、变更登记，都要留下可追溯记录。</div></div>
       <div class="pr"><div class="t">6. 变更类要联动三处</div><div class="d">IFF 字段变更 → schema + 入仓 job + RDS transform job 三处同步改，再逐 job 回归验证字段类型不错位。缺一处就会出现隐性数据错误。</div></div>
     </div>
   </div>
 
-  <div class="foot">生产数据问题排查手册 · 整理自 2026-11-24 ~ 12-08 已处理记录 · 每次「处理记录」时同步追加新案例</div>
+  <div class="foot">生产数据问题排查手册 · 整理自 2026-11-24 ~ 12-09 已处理记录 · 每次「处理记录」时同步追加新案例</div>
 </div>
 
 <script>
@@ -236,6 +236,20 @@ const CASES = [
     verdict: "治理遗留缺口，需通知到位再下线", verdictClass: "partial",
     extra: "通知范围从文件接口扩展到数据库依赖；间接依赖识别为口头/邮件，尚未沉淀为依赖清单。",
     tags: ["影响面评估", "间接依赖识别", "干系人通知", "IFF 下游链路"]
+  },
+  {
+    id: "C08", date: "2026-12-09", type: "data", typeName: "数据值异常",
+    title: "EDP stg amend ofb · counter party code 部分为空",
+    symptom: "EDP 生产报表 stg amend ofb 有部分数据 counter party code 为空；按手上 Data Mapping 逻辑本应全部为空，却有部分记录非空 —— 现象与预期逻辑矛盾。",
+    path: [
+      "咨询 BA 同事，识别出另有一份专门处理非附属企业数据的 Data Mapping，厘清两份 mapping 各管一类、数据集本应互不干涉",
+      "比对生产环境中两个 mapping 产出的 dataset，发现重复记录且 counterparty code 不一致，据此推断 ETL 过滤条件被改动",
+      "查看 ETL job 代码，确认开发误删了过滤条件，导致两个 dataset 数据重合，锁定根因",
+      "联系开发修改 bug，与领导协调投产时间，并参与投产说明、生产问题说明编写"
+    ],
+    verdict: "ETL job 过滤条件被误删（真代码缺陷）", verdictClass: "bug",
+    extra: "第一次从「解释得通」跨到「找到真 bug + 推动修复 + 参与投产」，并首次产出正式文档（投产说明 / 生产问题说明）。仍待确认：修复前是否已评估存量数据影响、是否需要重报。",
+    tags: ["多份 Data Mapping 职责边界", "ETL job 代码核查", "过滤条件误删", "缺陷修复推动", "投产协调与文档"]
   }
 ];
 

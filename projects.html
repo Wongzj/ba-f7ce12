@@ -142,6 +142,7 @@
   <footer>数据经 WorkBuddy 提炼归类 · 每次处理新记录后自动更新</footer>
 </div>
 
+<script src="interviews.js"></script>
 <script>
 const BIN_ID = "6aeff76eac6210605a7696a8";
 const ACCESS_KEY = "$2a$10$Trf1IG3tMoq.s9XiUTYE5eC4N8r0rUvGWTE.H1pzMMJPjxOJjs/Xm";
@@ -242,6 +243,8 @@ async function load() {
     const r = await fetch(API + "/latest", { headers: HDR });
     const j = await r.json();
     ALL = (j.record.entries || []).slice().reverse();
+    // STAR 素材单独存放，按 submittedAt 合并回每条记录
+    ALL = ALL.map(e => Object.assign({}, e, (typeof INTERVIEWS !== "undefined" && INTERVIEWS[e.submittedAt]) ? { interview: INTERVIEWS[e.submittedAt] } : {}));
   } catch (e) {
     ALL = [];
   }
