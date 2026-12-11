@@ -296,6 +296,35 @@
     </div>
   </div>
 
+  <!-- IT BA 协调定位 -->
+  <div class="section">
+    <div class="section-head">
+      <h2>⑦ IT BA 的协调定位：该 own 什么、不该 own 什么</h2>
+      <span class="hint">12-11 本人澄清 · 桥梁角色不是弱项，写成空话才是</span>
+    </div>
+    <div class="card">
+      <p class="lead">你是 IT BA：own 的是<b>让数据验证工作有条不紊走下去、和 user 检查结果、做 user 与 developer 的桥梁</b>，不是开发交付物（脚本执行、部署、跑 job、清 log）。这不是退让，是岗位定义——主动说清边界反而显示你懂治理结构。但「协调」写成 <i>coordinated with developers and business users</i> 等于什么都没说，必须拆成能追问的四件具体事。</p>
+      <div class="lbl" style="margin-top:0">把「协调」拆成四件可追问的事</div>
+      <ul class="bullets">
+        <li>定顺序与依赖：谁先谁后、gate 是什么、什么算完成（这次是 #2,#3 → #4 → #5；#5,#6 → #7）。</li>
+        <li>推进度：某步没完成时找对应 PIC / 开发确认卡点，必要时升级，而不是自己替他做。</li>
+        <li>组织验证：谁验、验哪些字段、和什么预期值比、异常进哪张表（dataset 与报表展示、exception 表、CSI check ROM result）。</li>
+        <li>双向翻译 + 结果确认：把 user 的业务口径翻成开发能执行的检查点，再把结果带回给 user 一起确认。</li>
+      </ul>
+      <div class="lbl">一句话英文定位（面试被问「你 own 了什么」时用）</div>
+      <div class="block en" id="role-en" style="margin-top:0">I owned the coordination of the validation and deployment cadence across a 7-step dependency chain and 6 PICs, drove the data verification to completion, and walked business users through the results as the bridge between users and developers — I did not own the development deliverables.</div>
+      <div class="row-foot"><button class="copy-btn" onclick="copyEl('role-en',this)">Copy positioning</button></div>
+      <div class="lbl">动词清单（写简历前对照一遍）</div>
+      <div class="kw"><span>coordinated</span><span>facilitated</span><span>drove the validation cadence</span><span>tracked dependency gates</span><span>consolidated verification results</span><span>liaised between users and engineering</span><span>walked users through results</span><span>escalated blockers</span></div>
+      <div class="note" style="border-left-color:var(--rose)">
+        <b>这些动词不要用：</b>deployed / implemented / developed / executed production DML / built the ETL job / owned the release（除非你真是 release manager）。中文同理，用「推动、跟进、组织、对齐、确认、回传、升级」，别用「完成部署、修改 job、执行变更」。被追问「哪个 job 是你跑的、脚本谁写的」时，<b>「那一步是开发做的，我负责确认依赖和结果」</b>是加分答案，不是减分答案。
+      </div>
+      <div class="note">
+        <b>把这格从「跟进」变成「成果」的三张轻产出，都是 BA 天经地义该出的、不用抢开发的活：</b>① 投产验证跟踪表（步骤 / PIC / 依赖 / 状态 / 验证点 / 结果 / 异常与处置）② 与 user 的验收确认记录（哪些字段、比对什么预期、谁 sign-off）③ 一页英文 Deployment / Verification Note（Scope / Dependency Gates / Verification / Sign-off / Resend to H.O.）。第三张同时点亮「英文产出 0」那一格。
+      </div>
+    </div>
+  </div>
+
   <p class="footer-note">
     数字填完记得复制走 —— 这页不会自动同步到任何地方。<br>
     配套：<a href="value.html" style="color:var(--teal)">平台价值说明</a> ｜ <a href="tools.html" style="color:var(--teal)">字段评审工作台</a> ｜ <a href="projects.html" style="color:var(--teal)">项目复盘档案</a>

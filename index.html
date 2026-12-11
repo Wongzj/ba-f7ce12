@@ -276,7 +276,7 @@ const DATA = {
     {
       date: "2026-12-11",
       name: "EDP 投产执行 · RST 源数据变更到 SEND_ISB 重送总行",
-      desc: "承接 12-10 事故的投产执行阶段。准备 RST 源数据变更脚本修正上载错误的 contract type；配合开发准备 EDP 投产材料（代码变更记录、用户部门与领导审批）；源数据改完后部署 EDP 并重跑 batch2（hold SEND_ISB job but load ROM）；核对 dataset 与报表展示、查 exception 表确认入库无异常、配合 CSI check ROM result；报表无误后清空 ISB 系统 log（此前已发送过一次，不清则无法重发），由开发跑 SEND_ISB job 送文件给总行并检查发送结果。全程按一张带 Depended on 与 PIC 的 7 步投产执行清单推进。",
+      desc: "承接 12-10 事故的投产执行阶段。准备 RST 源数据变更脚本修正上载错误的 contract type；配合开发准备 EDP 投产材料（代码变更记录、用户部门与领导审批）；源数据改完后部署 EDP 并重跑 batch2（hold SEND_ISB job but load ROM）；核对 dataset 与报表展示、查 exception 表确认入库无异常、配合 CSI check ROM result；报表无误后清空 ISB 系统 log（此前已发送过一次，不清则无法重发），由开发跑 SEND_ISB job 送文件给总行并检查发送结果。全程按一张带 Depended on 与 PIC 的 7 步投产执行清单推进。角色定位（12-11 本人澄清）：作为 IT BA，own 的是协调与验证推进——让 7 步依赖按序走完、盯每个 gate 的状态、组织投产后验证并与 user 一起确认结果，做 user 与 developer 之间的桥梁；开发交付物（脚本执行、部署、跑 job、清 log）不由本人 own。",
       domain: "风险与合规",
       outputs: [
         "RST 源数据变更脚本（修正 contract type，交开发执行）",
@@ -284,9 +284,10 @@ const DATA = {
         "EDP 部署与 batch2 重跑（hold SEND_ISB job but load ROM）",
         "投产后验证结果：dataset / 报表展示 / exception 表数据入库检查、CSI check ROM result",
         "ISB log 清空与 SEND_ISB to H.O. 重送、发送结果检查",
+        "投产后验证结果与 user 共同确认（桥梁角色产出：把验证点整理给 user 一起看结果，非开发交付物）",
         "团队共用的 7 步投产执行清单（Action item / Depended on / PIC，内部笔记形式，未形成正式投产报告）"
       ],
-      skills: ["投产执行与部署协调", "监管数据重报 (SEND_ISB to H.O.)", "投产后验证 (dataset / 报表 / exception 表)", "ISB log 重置与重发机制", "7 步依赖清单与 PIC 分工"]
+      skills: ["投产执行与部署协调", "监管数据重报 (SEND_ISB to H.O.)", "投产后验证 (dataset / 报表 / exception 表)", "ISB log 重置与重发机制", "7 步依赖清单与 PIC 分工", "IT BA 协调定位（user ↔ developer 桥梁 / 验证推进与结果确认）"]
     },
     {
       date: "2026-12-10",
@@ -599,7 +600,7 @@ const DATA = {
         ["干系人管理", 3, "BDC 一线串起四类干系人：上载业务用户、建表开发、ETL 开发、模板审批人；此前有主动找开发确认停用原因、向业务解释的记录；12-11 投产干系人扩到 6 个 PIC + 用户部门/领导审批 + CSI 检查 + 总行"],
         ["英文文档与会议", 0, ""],
         ["演示与汇报", 0, ""],
-        ["跨部门协调推动", 3, "BDC 逐环节推开发落地；12-03 生产缺数串起多方但靠 user 转接；12-04 协调多名开发改 schema 与 job；12-09 推动修 bug 并联动领导定投产；12-10 事故闭环串起 ISB 同事（重送）/ 领导与上级 / 开发（改程序与执行 SQL）/ user（共同验收）四方；数据变更后主动通知读取该数据的下游系统。12-11 按 7 步投产清单协调 6 个 PIC（Kayden/Martin/Charles/CSI/Benny/Keith）与 4 个依赖节点完成投产，是结构化程度最高的一次协调；但清单 PIC 均非本人，仍未达「可指导他人」"],
+        ["跨部门协调推动", 3, "BDC 逐环节推开发落地；12-03 生产缺数串起多方但靠 user 转接；12-04 协调多名开发改 schema 与 job；12-09 推动修 bug 并联动领导定投产；12-10 事故闭环串起 ISB 同事（重送）/ 领导与上级 / 开发（改程序与执行 SQL）/ user（共同验收）四方；数据变更后主动通知读取该数据的下游系统。12-11 按 7 步投产清单协调 6 个 PIC（Kayden/Martin/Charles/CSI/Benny/Keith）与 4 个依赖节点完成投产，是结构化程度最高的一次协调；12-11 本人澄清角色为 user ↔ developer 桥梁，own 的是让验证工作按依赖走完、盯 gate、与 user 确认结果，不是开发交付物——不以 PIC 是否归属本人衡量协调成果。等级保持 3：4 需可指导他人 / 承担 release governance，目前仍缺可展示的协调产出（验证跟踪表、与 user 的验收确认记录、英文交付物）"],
         ["主动性 / 所有权", 3, "报错不按提示补录、自行定性；12-04 把事故转成上载日历清单；12-09 主动怀疑代码并查 ETL job 找到真 bug；12-10 首次提出制度性预防（用户上载资料第二层审批），把教训从「重送一次」推向「不用再重送」；并主动提出沉淀 Data Mapping 回归测试用例（跨 dataset 唯一性校验），首次从「改完这一次」想到「以后自动拦住」。等级保持 3：建议尚未变成落地机制"],
         ["向上管理与谈判", 3, "12-09 主动协调投产时机并承担文档；12-10 与领导沟通如何向上级上报事故、说清根因，属升级上报（escalation）这一高敏感沟通。等级保持 3：仍未涉及资源/优先级谈判与多方案权衡"]
       ]
@@ -612,8 +613,8 @@ const DATA = {
     },
     {
       type: "warn",
-      title: "但清单里 6 个 PIC 全不是你——你在这张表里的角色，决定了这算不算你的成果",
-      body: "Kayden / Martin / Charles / CSI / Benny / Keith 都是别人。如果你是「拿到清单跟进进度」，那是执行；如果你是「把清单拉起来、定依赖顺序、盯每步结果、对 SEND_ISB 成功负责」，那就是 release coordination，简历上该写成 coordinated a 7-step production deployment across 6 PICs and 4 dependency gates。面试一定会问「你在这件事里具体 own 了什么」，而你的记录里多是「让开发跑 job」「需要找对应同事处理」「检查跑批结果」——把「我 own 了什么」用一句英文写清楚，这条才从团队成果变成你的成果。这也是跨部门协调推动停在 3、没能升 4 的那一格。"
+      title: "你 own 的不是开发工作——但「协调」必须写成能追问的动作链，不然就只是传话的",
+      body: "你 12-11 说清楚了：作为 IT BA，own 的是协调——让数据验证工作有条不紊走下去、和 user 检查结果、做 user 和 developer 的桥梁，开发的工作不由你 own。这个定位是对的，之前用「哪个 PIC 是你」来逼你证明成果，尺子拿错了：BA 本来就不该占开发的交付物。但「协调」在简历上有致命弱点，写成 coordinated with developers and business users 等于什么都没说，面试官一追问就只剩「我有跟进」。要拆成四件能追问的事：① 定顺序与依赖（谁先谁后、gate 是什么、什么算完成）② 推进度（卡在哪、找谁、何时升级）③ 组织验证（谁验、验哪些字段、和什么预期值比、异常进哪张表）④ 双向翻译并把结果带回 user 确认。英文一句定位：I owned the coordination of the validation and deployment cadence across a 7-step dependency chain and 6 PICs, drove the data verification to completion, and walked business users through the results as the bridge between users and developers — I did not own the development deliverables. 主动说出最后半句反而加分。动词用 coordinated / facilitated / drove / tracked / consolidated / liaised，别用 deployed / implemented / executed production DML。要把这格从 3 推到 4，缺的不是抢开发的活，是三张 BA 天经地义该出的产出：投产验证跟踪表（步骤/PIC/依赖/状态/验证点/结果/异常）、与 user 的验收确认记录、一页英文 Deployment / Verification Note。"
     },
     {
       type: "warn",
@@ -630,7 +631,7 @@ const DATA = {
     { name: " Senior BA → Product Owner", desc: "最主流路径：深耕某一业务域（如支付/风控），主导需求与产品方向", fit: "中偏高 · BDC 走完需求定义→配置→协调开发→验收的闭环；今天又补上系统级接口契约梳理与数值质量定性，已具备独立负责一个报送模块的基础；仍缺优先级取舍、资源谈判与 0→1 需求立项" },
     { name: "业务咨询 / Domain Expert", desc: "面向银行客户的顾问路线，重业务洞察与方案设计", fit: "低 · 14 条里 12 条在同一个监管数据栈，支付、交易簿、财富管理仍近乎空白；且没有跨客户的方案设计经历，做不了跨域诊断" },
     { name: "数据方向 (Data Analyst / BI)", desc: "如果你的项目集中在数据、报表、SQL，可转向数据岗", fit: "高 · 元数据 + B2T 血缘 + 采集链路 + 98 表接口契约 + join 级数值定性 + 12-09 下钻 ETL job 定位代码级根因 + 12-11 完整重报执行链（RST → batch2 → ROM check → ISB log 重置 → SEND_ISB to H.O.），覆盖监管数据治理岗核心关键词；缺的是可视化交付物与可量化的分析结论" },
-    { name: "项目经理 (PM / Delivery)", desc: "偏向交付管理路线，重协调与推进能力", fit: "高 · 12-11 按 7 步投产执行清单协调 6 个 PIC 与 4 个依赖节点完成投产（含审批、验收、重送总行），交付与风险管理证据成形；仍缺风险登记册、周报与工期估算，也未管过预算与人" }
+    { name: "项目经理 (PM / Delivery)", desc: "偏向交付管理路线，重协调与推进能力", fit: "高 · 12-11 按 7 步投产执行清单协调 6 个 PIC 与 4 个依赖节点完成投产（含审批、验收、重送总行），交付与风险管理证据成形；12-11 本人明确 own 协调与验证推进、不 own 开发交付物，与 delivery 路线定位一致；仍缺验证跟踪表、风险登记册、周报与工期估算，也未管过预算与人" }
   ]
 };
 
