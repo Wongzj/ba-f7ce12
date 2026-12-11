@@ -128,7 +128,7 @@
       <div class="pr"><div class="t">2. Data Mapping 是溯源主线</div><div class="d">字段 → 映射 → 源文件（IFF / xmap），两三段式追到源头。IRS 和 G51 都靠它把「现象」还原成「取数 + 筛选逻辑」。</div></div>
       <div class="pr"><div class="t">3. left join + 筛选条件是高频陷阱</div><div class="d">「缺数/空值」先看两件事：① 配置表字段是不是被最终筛选条件筛掉（正常口径，G51 0730）② 有没有第二份 Data Mapping 也在处理同一批数据、两份职责边界是否重叠（C08）。更进一步：给这类 dataset 加一条回归校验——同一 contract reference 不得同时出现在两个 dataset（C09 提出，待写成 SQL）。</div></div>
       <div class="pr"><div class="t">4. 影响面要正反双向查</div><div class="d">正向：framework / ETL 工具反查 job 与下游；反向：想「下游的下游」——有没有系统不读 IFF 而直读数据库。旧版 IFF 下线那次靠这招补上了间接依赖。C09 补一条：改完源数据一定要主动通知下游，查到不等于通知到位。</div></div>
-      <div class="pr"><div class="t">5. 定性后必须闭环</div><div class="d">结论同步给用户 + 书面确认，口头解释不算闭环。涉及监管报送的事故还多两步：评估已报送数据是否需撤回/重报（C09 送总行数据缺失影响 RWA）；生产数据变更必须有备份 + 可回滚脚本 + 独立复核 + 变更留痕四件套。</div></div>
+      <div class="pr"><div class="t">5. 定性后必须闭环</div><div class="d">结论同步给用户 + 书面确认，口头解释不算闭环。涉及监管报送的事故还多两步：评估已报送数据是否需撤回/重报；生产数据变更必须有备份 + 可回滚脚本 + 独立复核 + 变更留痕四件套。重报类再盯两个机制：ISB log 未清空会导致文件无法重发；验收要看 exception 表确认入库无异常、CSI 检查 ROM result。</div></div>
       <div class="pr"><div class="t">6. 变更类要联动三处</div><div class="d">IFF 字段变更 → schema + 入仓 job + RDS transform job 三处同步改，再逐 job 回归验证字段类型不错位。缺一处就会出现隐性数据错误。</div></div>
     </div>
   </div>
@@ -258,16 +258,16 @@ const CASES = [
     path: [
       "确认双重根因：上载端 contract type 填写错误（数据被过滤）+ ETL 端过滤条件写错（C08）——别在找到第一个根因就停",
       "影响面：追踪上错数据带来的新 cin no 会出现在哪些报表，评估对总行 RWA 计算的潜在影响",
-      "重报：写清需 resend ISB 的报表 / IFF 清单，协调对应同事把缺失数据重新送总行",
-      "数据修复：准备变更 SQL 改源数据 contract type → 交开发执行 → 重跑 EDP → 跑批后验收",
+      "重报：写清需 resend ISB 的报表 / IFF 清单；报表无误后须先清空 ISB 系统 log（之前已发送过一次，不清则 job 无法发送文件），再由开发跑 SEND_ISB job 送总行并检查发送结果",
+      "数据修复：准备 RST 变更脚本改源数据 contract type → EDP 部署 → 重跑 EDP batch2（hold SEND_ISB job but load ROM）→ 检查 dataset 与报表展示、看 exception 表确认入库无异常 → CSI check ROM result",
       "UAT：改程序后回归测试 + 与 user 共同验收；从数据层面构造测试场景、与 user 明确上载要点（contract type 怎么写）",
       "上报与预防：与领导沟通向上级上报的口径与根因，提出用户上载资料第二层审批；编写生产事故说明与投产材料",
       "下游通知：源数据变更后主动通知读取该数据的下游系统，同步数据变更影响面（影响面评估不只查，还要通知到位）",
       "沉淀：提出应把两份 Data Mapping 的职责边界写成回归测试用例，例如两个 dataset 不得出现同一 contract reference（待落地）"
     ],
     verdict: "上游上载错误 + ETL 过滤条件写错（双根因，需数据修复与重报）", verdictClass: "bug",
-    extra: "第一次跑通完整事故闭环（定位 → 影响面 → 重报总行 → 数据修复 → 重跑 → 共同验收 → 事故说明与投产），并首次出现生产数据变更 SQL、与 user 共同验收（sign-off）、制度性预防建议（第二层审批）。待补：生产 DML 的备份/回滚/独立复核四件套；已报送数据是否需要撤回或重报的评估。补充：用户主动提出一条可复用的回归校验规则——同一 contract reference 不得同时出现在两个 dataset（正好可检出 dataset 重合），尚未写成 SQL 或用例文档。",
-    tags: ["监管数据重报 (resend ISB)", "RWA 影响评估", "生产数据变更 SQL", "双根因排查", "下游影响面通知", "回归测试用例设计", "共同验收与预防机制"]
+    extra: "第一次跑通完整事故闭环（定位 → 影响面 → 重报总行 → 数据修复 → 重跑 → 共同验收 → 事故说明与投产），并首次出现生产数据变更 SQL、与 user 共同验收（sign-off）、制度性预防建议（第二层审批）。待补：生产 DML 的备份/回滚/独立复核四件套；已报送数据是否需要撤回或重报的评估。补充：用户主动提出一条可复用的回归校验规则——同一 contract reference 不得同时出现在两个 dataset（正好可检出 dataset 重合），尚未写成 SQL 或用例文档。12-11 投产执行完成：按 7 步清单推进，依赖 #2,#3 → #4 → #5、#5,#6 → #7，PIC 含 Kayden / Martin / Charles / CSI / Benny / Keith；EDP 投产材料含系统代码变更记录与用户部门、领导审批；最终 SEND_ISB to H.O. 并检查发送结果。",
+    tags: ["监管数据重报 (resend ISB)", "RWA 影响评估", "生产数据变更 SQL", "双根因排查", "下游影响面通知", "投产执行与部署", "ISB log 重置", "exception 表验收", "回归测试用例设计"]
   }
 ];
 
